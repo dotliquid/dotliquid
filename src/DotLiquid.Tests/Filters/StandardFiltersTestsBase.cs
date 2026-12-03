@@ -192,6 +192,8 @@ namespace DotLiquid.Tests.Filters
             Assert.That(Split("YMCA", null), Is.EqualTo(new[] { "Y", "M", "C", "A" }).AsCollection);
             Assert.That(Split("YMCA", ""), Is.EqualTo(new[] { "Y", "M", "C", "A" }).AsCollection);
             Assert.That(Split(" ", ""), Is.EqualTo(new[] { " " }).AsCollection);
+
+            Assert.That(Split("|a||b|", "|"), Is.EqualTo(new[] { "", "a", "", "b" }).AsCollection);
         }
 
         [Test]

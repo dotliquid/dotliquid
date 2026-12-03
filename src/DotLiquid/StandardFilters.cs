@@ -226,14 +226,7 @@ namespace DotLiquid
         [LiquidFilter(MinVersion = SyntaxCompatibility.DotLiquid24)]
         public static string[] Split(string input, string pattern)
         {
-            if (string.IsNullOrEmpty(input))
-                return new string[] { };
-
-            // If the pattern is empty convert to an array as specified in the Liquid Reverse filter example.
-            // See: https://shopify.github.io/liquid/filters/reverse/
-            return string.IsNullOrEmpty(pattern)
-                ? input.ToCharArray().Select(character => character.ToString()).ToArray()
-                : input.Split(new[] { pattern }, StringSplitOptions.RemoveEmptyEntries);
+            return ExtendedFilters.RubySplit(input, pattern);
         }
 
         /// <summary>
@@ -691,7 +684,7 @@ namespace DotLiquid
         }
 
         /// <summary>
-        /// Rounds a decimal value up to the next integer, unless already the integer value, removing all decimal places 
+        /// Rounds a decimal value up to the next integer, unless already the integer value, removing all decimal places
         /// </summary>
         /// <param name="context">The DotLiquid context</param>
         /// <param name="input">Input to be transformed by this filter</param>
@@ -705,7 +698,7 @@ namespace DotLiquid
         }
 
         /// <summary>
-        /// Rounds a decimal value down to an integer, removing all decimal places 
+        /// Rounds a decimal value down to an integer, removing all decimal places
         /// </summary>
         /// <param name="context">The DotLiquid context</param>
         /// <param name="input">Input to be transformed by this filter</param>

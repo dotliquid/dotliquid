@@ -59,30 +59,35 @@ namespace DotLiquid.Tests
         }
 
         [Test]
+        [SetCulture("en-US")]
         public void TestUpcase()
         {
             Assert.That(StandardFilters.Upcase("Testing"), Is.EqualTo("TESTING"));
             Assert.That(StandardFilters.Upcase(null), Is.EqualTo(null));
         }
 
-        [Test]
-        public void TestUpcaseDowncaseAreCultureInvariant()
+        [TestCase("tr-TR", "en-US", "TITLE|title|India")]
+        [TestCase("en-US", "tr-TR", "TİTLE|tıtle|İndıa")]
+        public void CaseFiltersUseRenderCulture(string host, string culture, string expected)
         {
-            // In Turkish, "i".ToUpper() is "İ" and "I".ToLower() is "ı".
-            using (CultureHelper.SetCulture("tr-TR"))
+            using (CultureHelper.SetCulture(host))
             {
-                Assert.That(StandardFilters.Upcase("title"), Is.EqualTo("TITLE"));
-                Assert.That(StandardFilters.Downcase("TITLE"), Is.EqualTo("title"));
+                var template = Template.Parse("{{ 'title' | upcase }}|{{ 'TITLE' | downcase }}|{{ 'iNDIA' | capitalize }}");
+                var parameters = new RenderParameters(new CultureInfo(culture))
+                {
+                    SyntaxCompatibilityLevel = SyntaxCompatibility.DotLiquid22
+                };
+                Assert.That(template.Render(parameters), Is.EqualTo(expected));
             }
         }
 
         [Test]
-        public void TestCapitalizeV22IsCultureInvariant()
+        public void CaseFiltersWithoutContextKeepCurrentCulture()
         {
             using (CultureHelper.SetCulture("tr-TR"))
             {
-                Assert.That(StandardFilters.Capitalize(context: _contextV22, input: "iNDIA"), Is.EqualTo("India"));
-                Assert.That(StandardFilters.Capitalize(context: _contextV22, input: "indIA"), Is.EqualTo("India"));
+                Assert.That(StandardFilters.Upcase("title"), Is.EqualTo("TİTLE"));
+                Assert.That(StandardFilters.Downcase("TITLE"), Is.EqualTo("tıtle"));
             }
         }
 

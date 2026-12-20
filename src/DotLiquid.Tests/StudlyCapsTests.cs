@@ -50,6 +50,7 @@ namespace DotLiquid.Tests
         }
 
         [Test]
+        [SetCulture("en-US")]
         public void TestFiltersStudlyCapsAreNotAllowed()
         {
             Helper.AssertTemplateResult(

@@ -20,6 +20,21 @@ namespace DotLiquid
     /// <see href="https://shopify.github.io/liquid/filters/"/>
     public static class StandardFilters
     {
+        // Register separately so the public string-only methods remain available to
+        // callers without competing with the context-aware filters during dispatch.
+        internal static class CaseFilters
+        {
+            public static string Downcase(Context context, string input)
+            {
+                return input == null ? null : context.CurrentCulture.TextInfo.ToLower(input);
+            }
+
+            public static string Upcase(Context context, string input)
+            {
+                return input == null ? null : context.CurrentCulture.TextInfo.ToUpper(input);
+            }
+        }
+
         private static readonly Lazy<Regex> StripHtmlBlocks = new Lazy<Regex>(() => R.C(@"<script.*?</script>|<!--.*?-->|<style.*?</style>", RegexOptions.Singleline | RegexOptions.IgnoreCase), LazyThreadSafetyMode.ExecutionAndPublication);
         private static readonly Lazy<Regex> StripHtmlTags = new Lazy<Regex>(() => R.C(@"<.*?>", RegexOptions.Singleline), LazyThreadSafetyMode.ExecutionAndPublication);
 
@@ -140,7 +155,7 @@ namespace DotLiquid
         /// <param name="input">Input to be transformed by this filter</param>
         public static string Downcase(string input)
         {
-            return input == null ? input : input.ToLowerInvariant();
+            return input == null ? input : input.ToLower();
         }
 
         /// <summary>
@@ -151,7 +166,7 @@ namespace DotLiquid
         {
             return input == null
                 ? input
-                : input.ToUpperInvariant();
+                : input.ToUpper();
         }
 
         /// <summary>
@@ -194,7 +209,9 @@ namespace DotLiquid
                 return input;
 
             var trimmed = input.TrimStart();
-            return input.Substring(0, input.Length - trimmed.Length) + char.ToUpperInvariant(trimmed[0]) + trimmed.Substring(1).ToLowerInvariant();
+            var textInfo = context.CurrentCulture.TextInfo;
+            return input.Substring(0, input.Length - trimmed.Length) + textInfo.ToUpper(trimmed[0])
+                + textInfo.ToLower(trimmed.Substring(1));
         }
 
         /// <summary>

@@ -70,6 +70,7 @@ namespace DotLiquid
             Template.RegisterTag<Tags.Html.TableRow>("tablerow");
 
             Template.RegisterFilter(typeof(StandardFilters));
+            Template.RegisterFilter(typeof(StandardFilters.CaseFilters));
 
             // Safe list optional filters so that they can be enabled by Designers.
             Template.SafelistFilter(typeof(ExtendedFilters));

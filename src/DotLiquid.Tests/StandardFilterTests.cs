@@ -41,19 +41,6 @@ namespace DotLiquid.Tests
             Assert.That(StandardFilters.Size(null), Is.EqualTo(0));
         }
 
-        [Test]
-        public void TestDowncase()
-        {
-            Assert.That(StandardFilters.Downcase("Testing"), Is.EqualTo("testing"));
-            Assert.That(StandardFilters.Downcase(null), Is.EqualTo(null));
-        }
-
-        [Test]
-        public void TestUpcase()
-        {
-            Assert.That(StandardFilters.Upcase("Testing"), Is.EqualTo("TESTING"));
-            Assert.That(StandardFilters.Upcase(null), Is.EqualTo(null));
-        }
 
         [Test]
         public void TestTruncate()

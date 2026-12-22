@@ -77,23 +77,27 @@ namespace DotLiquid
         }
 
         /// <summary>
-        /// convert a input string to DOWNCASE
+        /// Convert an input string to lowercase using the context culture.
         /// </summary>
+        /// <param name="context">The DotLiquid context.</param>
         /// <param name="input">Input to be transformed by this filter</param>
-        public static string Downcase(string input)
+        [LiquidFilter(MinVersion = SyntaxCompatibility.DotLiquid24)]
+        public static string Downcase(Context context, string input)
         {
-            return input == null ? input : input.ToLower();
+            return input == null ? input : input.ToLower(context.CurrentCulture);
         }
 
         /// <summary>
-        /// convert a input string to UPCASE
+        /// Convert an input string to uppercase using the context culture.
         /// </summary>
+        /// <param name="context">The DotLiquid context.</param>
         /// <param name="input">Input to be transformed by this filter</param>
-        public static string Upcase(string input)
+        [LiquidFilter(MinVersion = SyntaxCompatibility.DotLiquid24)]
+        public static string Upcase(Context context, string input)
         {
             return input == null
                 ? input
-                : input.ToUpper();
+                : input.ToUpper(context.CurrentCulture);
         }
 
         /// <summary>
@@ -119,17 +123,18 @@ namespace DotLiquid
         }
 
         /// <summary>
-        /// capitalize words in the input sentence
+        /// Capitalize the input sentence using the context culture.
         /// </summary>
+        /// <param name="context">The DotLiquid context.</param>
         /// <param name="input">Input to be transformed by this filter</param>
-        [LiquidFilter(MinVersion = SyntaxCompatibility.DotLiquid22)]
-        public static string Capitalize(string input)
+        [LiquidFilter(MinVersion = SyntaxCompatibility.DotLiquid24)]
+        public static string Capitalize(Context context, string input)
         {
             if (input.IsNullOrWhiteSpace())
                 return input;
 
             var trimmed = input.TrimStart();
-            return input.Substring(0, input.Length - trimmed.Length) + char.ToUpper(trimmed[0]) + trimmed.Substring(1).ToLower();
+            return input.Substring(0, input.Length - trimmed.Length) + char.ToUpper(trimmed[0], context.CurrentCulture) + trimmed.Substring(1).ToLower(context.CurrentCulture);
         }
 
         /// <summary>

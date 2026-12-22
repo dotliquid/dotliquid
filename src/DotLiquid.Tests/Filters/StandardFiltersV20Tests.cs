@@ -9,7 +9,9 @@ namespace DotLiquid.Tests.Filters
     public class StandardFiltersV20Tests : StandardFiltersTestsBase
     {
         public override SyntaxCompatibility SyntaxCompatibilityLevel => SyntaxCompatibility.DotLiquid20;
-        public override CapitalizeDelegate Capitalize => i => LegacyFilters.Capitalize(_context, i);
+        public override CasingDelegate Capitalize => (context, input) => LegacyFilters.Capitalize(context, input);
+        public override CasingDelegate Downcase => (context, input) => LegacyFilters.Downcase(input);
+        public override CasingDelegate Upcase => (context, input) => LegacyFilters.Upcase(input);
         public override MathDelegate Divide => (i, o) => StandardFilters.DividedBy(_context, i, o);
         public override MathDelegate Plus => (i, o) => LegacyFilters.Plus(_context, i, o);
         public override MathDelegate Minus => (i, o) => StandardFilters.Minus(_context, i, o);
@@ -41,8 +43,8 @@ namespace DotLiquid.Tests.Filters
         [Test]
         public void TestCapitalizeBehavesLikeTitleize()
         {
-            Assert.That(Capitalize(input: "That is one sentence."), Is.EqualTo("That Is One Sentence."));
-            Assert.That(Capitalize(input: "title"), Is.EqualTo("Title"));
+            Assert.That(Capitalize(_context, input: "That is one sentence."), Is.EqualTo("That Is One Sentence."));
+            Assert.That(Capitalize(_context, input: "title"), Is.EqualTo("Title"));
         }
 
         [Test]

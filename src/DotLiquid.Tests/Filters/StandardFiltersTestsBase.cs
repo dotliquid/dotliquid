@@ -9,9 +9,9 @@ namespace DotLiquid.Tests.Filters
     public abstract class StandardFiltersTestsBase
     {
         public abstract SyntaxCompatibility SyntaxCompatibilityLevel { get; }
-        public abstract CasingDelegate Capitalize { get; }
-        public abstract CasingDelegate Downcase { get; }
-        public abstract CasingDelegate Upcase { get; }
+        public virtual CasingDelegate Capitalize => (context, input) => RenderCasingFilter(context, input, "capitalize");
+        public virtual CasingDelegate Downcase => (context, input) => RenderCasingFilter(context, input, "downcase");
+        public virtual CasingDelegate Upcase => (context, input) => RenderCasingFilter(context, input, "upcase");
         public abstract MathDelegate Divide { get; }
         public abstract MathDelegate Plus { get; }
         public abstract MathDelegate Minus { get; }
@@ -32,6 +32,17 @@ namespace DotLiquid.Tests.Filters
         public delegate object SliceDelegate(object input, int start, int? len = null);
         public delegate string[] SplitDelegate(string input, string pattern);
         public delegate string TruncateWordsDelegate(string input, int? words = null, string truncateString = null);
+
+        private static string RenderCasingFilter(Context context, string input, string filter)
+        {
+            string result = null;
+            // Render the casing filter in a context stack to ensure that the context is restored afterwards.
+            context.Stack(new Hash { ["input"] = input }, () =>
+            {
+                result = (string)new Variable($"input | {filter}").Render(context);
+            });
+            return result;
+        }
 
         [Test]
         public void TestCapitalize()

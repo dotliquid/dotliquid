@@ -8,9 +8,6 @@ namespace DotLiquid.Tests.Filters
     public class StandardFiltersV21Tests : StandardFiltersTestsBase
     {
         public override SyntaxCompatibility SyntaxCompatibilityLevel => SyntaxCompatibility.DotLiquid21;
-        public override CasingDelegate Capitalize => (context, input) => LegacyFilters.CapitalizeV21(input);
-        public override CasingDelegate Downcase => (context, input) => LegacyFilters.Downcase(input);
-        public override CasingDelegate Upcase => (context, input) => LegacyFilters.Upcase(input);
         public override MathDelegate Divide => (i, o) => StandardFilters.DividedBy(_context, i, o);
         public override MathDelegate Plus => (i, o) => StandardFilters.Plus(_context, i, o);
         public override MathDelegate Minus => (i, o) => StandardFilters.Minus(_context, i, o);

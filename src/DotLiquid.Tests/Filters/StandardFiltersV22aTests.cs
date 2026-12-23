@@ -1,6 +1,5 @@
 using System;
 using System.Globalization;
-using System.Threading;
 using NUnit.Framework;
 
 namespace DotLiquid.Tests.Filters
@@ -9,9 +8,6 @@ namespace DotLiquid.Tests.Filters
     public class StandardFiltersV22aTests : StandardFiltersTestsBase
     {
         public override SyntaxCompatibility SyntaxCompatibilityLevel => SyntaxCompatibility.DotLiquid22a;
-        public override CasingDelegate Capitalize => (context, input) => LegacyFilters.CapitalizeV22a(input);
-        public override CasingDelegate Downcase => (context, input) => LegacyFilters.Downcase(input);
-        public override CasingDelegate Upcase => (context, input) => LegacyFilters.Upcase(input);
         public override MathDelegate Divide => (i, o) => StandardFilters.DividedBy(_context, i, o);
         public override MathDelegate Plus => (i, o) => StandardFilters.Plus(_context, i, o);
         public override MathDelegate Minus => (i, o) => StandardFilters.Minus(_context, i, o);
@@ -50,10 +46,8 @@ namespace DotLiquid.Tests.Filters
         [Test]
         public void TestCasingFiltersIgnoreContextCultureBeforeDotLiquid24()
         {
-            var originalCulture = Thread.CurrentThread.CurrentCulture;
-            try
+            using (CultureHelper.SetCulture("tr-TR"))
             {
-                Thread.CurrentThread.CurrentCulture = new CultureInfo("tr-TR");
                 var englishContext = new Context(new CultureInfo("en-US"))
                 {
                     SyntaxCompatibilityLevel = SyntaxCompatibilityLevel
@@ -63,13 +57,12 @@ namespace DotLiquid.Tests.Filters
                     SyntaxCompatibilityLevel = SyntaxCompatibilityLevel
                 };
 
-                Assert.That(Downcase(englishContext, "I"), Is.EqualTo(Downcase(turkishContext, "I")));
-                Assert.That(Upcase(englishContext, "i"), Is.EqualTo(Upcase(turkishContext, "i")));
-                Assert.That(Capitalize(englishContext, "iI"), Is.EqualTo(Capitalize(turkishContext, "iI")));
-            }
-            finally
-            {
-                Thread.CurrentThread.CurrentCulture = originalCulture;
+                Assert.That(Downcase(englishContext, "I"), Is.EqualTo("ı"));
+                Assert.That(Downcase(turkishContext, "I"), Is.EqualTo("ı"));
+                Assert.That(Upcase(englishContext, "i"), Is.EqualTo("İ"));
+                Assert.That(Upcase(turkishContext, "i"), Is.EqualTo("İ"));
+                Assert.That(Capitalize(englishContext, "iI"), Is.EqualTo("İı"));
+                Assert.That(Capitalize(turkishContext, "iI"), Is.EqualTo("İı"));
             }
         }
 

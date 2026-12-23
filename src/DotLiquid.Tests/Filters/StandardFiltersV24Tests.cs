@@ -1,6 +1,5 @@
 using System;
 using System.Globalization;
-using System.Threading;
 using NUnit.Framework;
 
 namespace DotLiquid.Tests.Filters
@@ -50,10 +49,8 @@ namespace DotLiquid.Tests.Filters
         [Test]
         public void TestCasingFiltersUseContextCulture()
         {
-            var originalCulture = Thread.CurrentThread.CurrentCulture;
-            try
+            using (CultureHelper.SetCulture("tr-TR"))
             {
-                Thread.CurrentThread.CurrentCulture = new CultureInfo("tr-TR");
                 var englishContext = new Context(new CultureInfo("en-US"))
                 {
                     SyntaxCompatibilityLevel = SyntaxCompatibilityLevel
@@ -69,10 +66,6 @@ namespace DotLiquid.Tests.Filters
                 Assert.That(Upcase(turkishContext, "i"), Is.EqualTo("İ"));
                 Assert.That(Capitalize(englishContext, "iI"), Is.EqualTo("Ii"));
                 Assert.That(Capitalize(turkishContext, "iI"), Is.EqualTo("İı"));
-            }
-            finally
-            {
-                Thread.CurrentThread.CurrentCulture = originalCulture;
             }
         }
 

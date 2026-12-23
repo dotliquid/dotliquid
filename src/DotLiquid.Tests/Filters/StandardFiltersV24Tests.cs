@@ -8,7 +8,9 @@ namespace DotLiquid.Tests.Filters
     public class StandardFiltersV24Tests : StandardFiltersTestsBase
     {
         public override SyntaxCompatibility SyntaxCompatibilityLevel => SyntaxCompatibility.DotLiquid24;
-        public override CapitalizeDelegate Capitalize => i => StandardFilters.Capitalize(i);
+        public override CasingDelegate Capitalize => (context, input) => StandardFilters.Capitalize(context, input);
+        public override CasingDelegate Downcase => (context, input) => StandardFilters.Downcase(context, input);
+        public override CasingDelegate Upcase => (context, input) => StandardFilters.Upcase(context, input);
         public override MathDelegate Divide => (i, o) => StandardFilters.DividedBy(_context, i, o);
         public override MathDelegate Plus => (i, o) => StandardFilters.Plus(_context, i, o);
         public override MathDelegate Minus => (i, o) => StandardFilters.Minus(_context, i, o);
@@ -42,6 +44,29 @@ namespace DotLiquid.Tests.Filters
         {
             Assert.That(ReplaceFirst(input: "a a a a", @string: null, replacement: "b"), Is.EqualTo("ba a a a"));
             Assert.That(ReplaceFirst(input: "a a a a", @string: "", replacement: "b"), Is.EqualTo("ba a a a"));
+        }
+
+        [Test]
+        public void TestCasingFiltersUseContextCulture()
+        {
+            using (CultureHelper.SetCulture("tr-TR"))
+            {
+                var englishContext = new Context(new CultureInfo("en-US"))
+                {
+                    SyntaxCompatibilityLevel = SyntaxCompatibilityLevel
+                };
+                var turkishContext = new Context(new CultureInfo("tr-TR"))
+                {
+                    SyntaxCompatibilityLevel = SyntaxCompatibilityLevel
+                };
+
+                Assert.That(Downcase(englishContext, "I"), Is.EqualTo("i"));
+                Assert.That(Downcase(turkishContext, "I"), Is.EqualTo("ı"));
+                Assert.That(Upcase(englishContext, "i"), Is.EqualTo("I"));
+                Assert.That(Upcase(turkishContext, "i"), Is.EqualTo("İ"));
+                Assert.That(Capitalize(englishContext, "iI"), Is.EqualTo("Ii"));
+                Assert.That(Capitalize(turkishContext, "iI"), Is.EqualTo("İı"));
+            }
         }
 
         [Test]

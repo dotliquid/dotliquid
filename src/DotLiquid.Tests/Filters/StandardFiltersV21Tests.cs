@@ -8,7 +8,6 @@ namespace DotLiquid.Tests.Filters
     public class StandardFiltersV21Tests : StandardFiltersTestsBase
     {
         public override SyntaxCompatibility SyntaxCompatibilityLevel => SyntaxCompatibility.DotLiquid21;
-        public override CapitalizeDelegate Capitalize => i => LegacyFilters.CapitalizeV21(i);
         public override MathDelegate Divide => (i, o) => StandardFilters.DividedBy(_context, i, o);
         public override MathDelegate Plus => (i, o) => StandardFilters.Plus(_context, i, o);
         public override MathDelegate Minus => (i, o) => StandardFilters.Minus(_context, i, o);
@@ -40,8 +39,8 @@ namespace DotLiquid.Tests.Filters
         [Test]
         public void TestCapitalizeBehavesLikeUpcaseFirst()
         {
-            Assert.That(Capitalize(input: " my boss is Mr. Doe."), Is.EqualTo(" My boss is Mr. Doe."));
-            Assert.That(Capitalize(input: "my great title"), Is.EqualTo("My great title"));
+            Assert.That(Capitalize(_context, input: " my boss is Mr. Doe."), Is.EqualTo(" My boss is Mr. Doe."));
+            Assert.That(Capitalize(_context, input: "my great title"), Is.EqualTo("My great title"));
         }
 
         [Test]

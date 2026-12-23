@@ -30,6 +30,35 @@ namespace DotLiquid
         public static string CapitalizeV21(string input) => ExtendedFilters.UpcaseFirst(input);
 
         /// <summary>
+        /// Convert an input string to lowercase using the thread culture.
+        /// </summary>
+        /// <param name="input">Input to be transformed by this filter</param>
+        [LiquidFilter(MaxVersion = SyntaxCompatibility.DotLiquid22a)]
+        public static string Downcase(string input) => input == null ? input : input.ToLower();
+
+        /// <summary>
+        /// Convert an input string to uppercase using the thread culture.
+        /// </summary>
+        /// <param name="input">Input to be transformed by this filter</param>
+        /// <remarks>Alias of Upcase</remarks>
+        [LiquidFilter(MaxVersion = SyntaxCompatibility.DotLiquid22a)]
+        public static string Upcase(string input) => input == null ? input : input.ToUpper();
+
+        /// <summary>
+        /// Capitalize the input sentence using the thread culture.
+        /// </summary>
+        /// <param name="input">Input to be transformed by this filter</param>
+        [LiquidFilter(Name = nameof(Capitalize), MinVersion = SyntaxCompatibility.DotLiquid22, MaxVersion = SyntaxCompatibility.DotLiquid22a)]
+        public static string CapitalizeV22a(string input)
+        {
+            if (input.IsNullOrWhiteSpace())
+                return input;
+
+            var trimmed = input.TrimStart();
+            return input.Substring(0, input.Length - trimmed.Length) + char.ToUpper(trimmed[0]) + trimmed.Substring(1).ToLower();
+        }
+
+        /// <summary>
         /// Sort elements of the array
         /// </summary>
         /// <param name="input">The object to sort</param>
